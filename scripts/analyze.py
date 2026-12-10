@@ -378,12 +378,10 @@ def _source_label(n):
 
 
 def _fmt_others(oth, head):
-    parts = [head]
+    parts = [f"## 其它通知共 {len(oth)} 条，按分类如下", "", head]
     cats = {}
     for n in oth:
         cats.setdefault(n.get("cat") or "其他", []).append(n)
-    parts.append("")
-    parts.append("**共 " + str(len(oth)) + " 条，按分类如下**")
     for c, items in cats.items():
         parts.append("")
         parts.append("**" + c + "**（" + str(len(items)) + "）")
@@ -403,8 +401,13 @@ def build_messages(rel, oth, stamp, mode):
     """返回待发送消息列表：有关的一条一消息，无关的聚合成一条。"""
     head = "## JLU通知 · 手动更新（最近12小时）" if mode == "manual" else "## JLU通知 · " + stamp
     msgs = []
+    counts = {}
     for n in rel:
-        msgs.append(_fmt_relevant(n, head))
+        source = _source_label(n)
+        label = "学院通知" if source == "化学学院" else source
+        counts[label] = counts.get(label, 0) + 1
+        heading = f"## {label}第{counts[label]}条"
+        msgs.append(_fmt_relevant(n, heading + "\n\n" + head))
     if oth:
         msgs.append(_fmt_others(oth, head))
     return msgs
